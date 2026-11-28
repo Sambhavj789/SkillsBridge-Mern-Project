@@ -39,3 +39,5 @@ mongoose --> Interacting with mongodb
 cors --> Allowing different frontend to access our backend
 nodemon (dev dep) --> Auto restarting server
 dotenv --> For accessing varaibles defined in .env files
+
+auth --> Register, Login, Logout
