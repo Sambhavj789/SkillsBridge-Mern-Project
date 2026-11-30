@@ -39,5 +39,7 @@ mongoose --> Interacting with mongodb
 cors --> Allowing different frontend to access our backend
 nodemon (dev dep) --> Auto restarting server
 dotenv --> For accessing varaibles defined in .env files
-
+bcrypt --> For hashing password
+jsonwebtoken --> For creating and managing jwt tokens
+cookie-parser --> Used to read the cookies coming from frontend
 auth --> Register, Login, Logout
