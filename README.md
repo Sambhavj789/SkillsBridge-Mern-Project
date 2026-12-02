@@ -45,3 +45,7 @@ cookie-parser --> Used to read the cookies coming from frontend
 multer --> Used to handle file uploads from frontend.
 
 auth --> Register, Login, Logout
+
+Frontend Dependencies:
+react-router-dom --> For implementing routing
+axios --> For handling apis
