@@ -1,7 +1,38 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import styles from "./Register.module.css";
-
+import { useUser } from "../context/UserContext";
 const Register = () => {
+  const { register } = useUser();
+  const [isShowPassword, setIsShowPassword] = useState(false);
+
+  const [data, setData] = useState({
+    name: "",
+    email: "",
+    password: "",
+    confirmPassword: "",
+  });
+
+  function handleChange(event) {
+    const { name, value } = event.target;
+    setData({ ...data, [name]: value });
+  }
+
+  function toggleShowPassword() {
+    setIsShowPassword(!isShowPassword);
+  }
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    console.log(data);
+    const response = await register(data);
+    console.log(response);
+    if (response.success) {
+      alert("Registered Successfully");
+    } else {
+      alert("Registered Failed");
+    }
+  }
+
   return (
     <div className={styles.registerPage}>
       {/* Left Side */}
@@ -65,7 +96,7 @@ const Register = () => {
             <p>Join Workora and start your journey today.</p>
           </div>
 
-          <form>
+          <form onSubmit={handleSubmit}>
             {/* Full Name */}
             <div className={styles.formGroup}>
               <label htmlFor="name">Full Name</label>
@@ -74,6 +105,8 @@ const Register = () => {
                 id="name"
                 type="text"
                 name="name"
+                value={data.name}
+                onChange={handleChange}
                 placeholder="Enter your full name"
                 required
               />
@@ -87,6 +120,8 @@ const Register = () => {
                 id="email"
                 type="email"
                 name="email"
+                value={data.email}
+                onChange={handleChange}
                 placeholder="you@example.com"
                 required
               />
@@ -100,13 +135,20 @@ const Register = () => {
                 <input
                   id="password"
                   name="password"
+                  value={data.password}
+                  onChange={handleChange}
                   placeholder="Create a strong password"
                   minLength={8}
                   required
+                  type={isShowPassword ? "text" : "password"}
                 />
 
-                <button type="button" className={styles.showPassword}>
-                  {"Show"}
+                <button
+                  type="button"
+                  className={styles.showPassword}
+                  onClick={toggleShowPassword}
+                >
+                  {isShowPassword ? "Hide" : "Show"}
                 </button>
               </div>
 
@@ -123,6 +165,8 @@ const Register = () => {
                 id="confirmPassword"
                 type="password"
                 name="confirmPassword"
+                value={data.confirmPassword}
+                onChange={handleChange}
                 placeholder="Re-enter your password"
                 minLength={8}
                 required

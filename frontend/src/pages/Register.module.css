@@ -275,12 +275,6 @@
     border-radius: 9px;
     background: #6028d7;
     color: white;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
-
     font-size: 14px;
     font-weight: 700;
     cursor: pointer;
