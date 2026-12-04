@@ -3,8 +3,18 @@ import api from "../api/api";
 const UserContext = createContext();
 
 function UserContextProvider({ children }) {
-  const [user, setUser] = useState(null);
-  function login() {}
+  const [user, setUser] = useState(null); 
+
+  async function login(data) {
+    try {
+      const { email, password } = data;
+      const response = await api.post("/auth/login", { email, password });
+      setUser(response.data.data);
+      return response.data;
+    } catch (err) {
+      return { success: false, message: err.message };
+    }
+  }
 
   async function register(data) {
     try {

@@ -60,7 +60,12 @@ async function login(req, res) {
   }
 
   // Generate token
-  const jwtPayload = { userId: userData._id, role: userData.role };
+  const jwtPayload = {
+    name: userData.name,
+    email: userData.email,
+    userId: userData._id,
+    role: userData.role,
+  };
   const token = jwt.sign(jwtPayload, process.env.JWT_SECRET, {
     expiresIn: process.env.JWT_EXPIRY,
   });
@@ -75,7 +80,11 @@ async function login(req, res) {
   });
 
   // Send the success respose
-  return res.send({ success: true, message: "Login Successfully" });
+  return res.send({
+    success: true,
+    message: "Login Successfully",
+    data: jwtPayload,
+  });
 }
 async function logout(req, res) {
   res.clearCookie("token");

@@ -4,6 +4,7 @@ import asyncHandler from "../utils/asyncHandler.js";
 import {
   activeFreelancer,
   getFreelancerProfile,
+  getAllFreelancers,
 } from "../controllers/freelancerControllers.js";
 
 import upload from "../config/upload.js";
@@ -20,5 +21,7 @@ router.post(
   asyncHandler(activeFreelancer),
 );
 router.get("/:id", asyncHandler(getFreelancerProfile));
+
+router.get("/", asyncHandler(getAllFreelancers));
 
 export default router;
