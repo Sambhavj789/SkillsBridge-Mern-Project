@@ -1,6 +1,66 @@
+import { useState } from "react";
 import styles from "./BecomeFreelancer.module.css";
+import { X } from "lucide-react";
 
 const BecomeFreelancer = () => {
+  const [data, setData] = useState({
+    profilePic: null,
+    bio: "",
+    expertise: "",
+    experience: "",
+    hourlyRate: 0,
+    location: "",
+    skills: [],
+    projects: [{ link: "", details: "" }],
+    resume: null,
+  });
+
+  function handleChange(event) {
+    const { value, name } = event.target;
+    if (name == "profilePic" || name == "resume") {
+      const file = event.target.files[0];
+      setData({ ...data, [name]: file });
+      return;
+    }
+    setData({ ...data, [name]: value });
+  }
+
+  function handleAddSkill(skill) {
+    setData({ ...data, skills: [...data.skills, skill] });
+  }
+
+  function handleRemoveSkill(index) {
+    setData({
+      ...data,
+      skills: data.skills.filter((_, curr) => curr != index),
+    });
+  }
+
+  function handleProjectDetailsChange(index, event) {
+    const { name, value } = event.target;
+    const tempProjects = [...data.projects];
+    tempProjects[index] = { ...tempProjects[index], [name]: value };
+    setData({ ...data, projects: tempProjects });
+  }
+
+  function handleAddProject() {
+    setData({
+      ...data,
+      projects: [...data.projects, { link: "", details: "" }],
+    });
+  }
+
+  function handleRemoveProject(index) {
+    setData({
+      ...data,
+      projects: data.projects.filter((_, curr) => curr != index),
+    });
+  }
+
+  function handleSubmit(e) {
+    e.preventDefault();
+  }
+
   return (
     <div className={styles.page}>
       <div className={styles.container}>
@@ -33,13 +93,19 @@ const BecomeFreelancer = () => {
               <span className={styles.requiredText}>* Required fields</span>
             </div>
 
-            <form>
+            <form onSubmit={handleSubmit}>
               {/* Profile Information */}
               <div className={styles.section}>
                 <h3>Basic Information</h3>
 
                 <div className={styles.profileUpload}>
-                  <div className={styles.avatar}>+</div>
+                  <div className={styles.avatar}>
+                    {data.profilePic ? (
+                      <img src={URL.createObjectURL(data.profilePic)} />
+                    ) : (
+                      "+"
+                    )}
+                  </div>
 
                   <div>
                     <strong>Profile Picture</strong>
@@ -47,7 +113,13 @@ const BecomeFreelancer = () => {
 
                     <label className={styles.uploadButton}>
                       Upload Photo
-                      <input type="file" accept="image/*" hidden />
+                      <input
+                        type="file"
+                        accept="image/*"
+                        hidden
+                        name="profilePic"
+                        onChange={handleChange}
+                      />
                     </label>
                   </div>
                 </div>
@@ -58,6 +130,9 @@ const BecomeFreelancer = () => {
                   <textarea
                     rows="3"
                     placeholder="Tell clients about yourself and your experience..."
+                    name="bio"
+                    onChange={handleChange}
+                    value={data.bio}
                   />
                 </div>
               </div>
@@ -72,13 +147,23 @@ const BecomeFreelancer = () => {
                   <div className={styles.field}>
                     <label>Primary Expertise *</label>
 
-                    <input type="text" placeholder="e.g. Web Development" />
+                    <input
+                      type="text"
+                      placeholder="e.g. Web Development"
+                      value={data.expertise}
+                      name="expertise"
+                      onChange={handleChange}
+                    />
                   </div>
 
                   <div className={styles.field}>
                     <label>Experience *</label>
 
-                    <select defaultValue="">
+                    <select
+                      value={data.experience}
+                      name="experience"
+                      onChange={handleChange}
+                    >
                       <option value="" disabled>
                         Select experience
                       </option>
@@ -93,13 +178,25 @@ const BecomeFreelancer = () => {
                   <div className={styles.field}>
                     <label>Hourly Rate (₹) *</label>
 
-                    <input type="number" placeholder="e.g. 500" />
+                    <input
+                      type="number"
+                      placeholder="e.g. 500"
+                      value={data.hourlyRate}
+                      name="hourlyRate"
+                      onChange={handleChange}
+                    />
                   </div>
 
                   <div className={styles.field}>
                     <label>Location *</label>
 
-                    <input type="text" placeholder="e.g. Lucknow, India" />
+                    <input
+                      type="text"
+                      placeholder="e.g. Lucknow, India"
+                      value={data.location}
+                      name="location"
+                      onChange={handleChange}
+                    />
                   </div>
                 </div>
               </div>
@@ -113,24 +210,30 @@ const BecomeFreelancer = () => {
                 <div className={styles.field}>
                   <label>Your Skills *</label>
 
-                  <input type="text" placeholder="Enter your skills..." />
+                  <input
+                    type="text"
+                    placeholder="Enter your skills..."
+                    onKeyDown={(e) => {
+                      if (e.key == "Enter") {
+                        handleAddSkill(e.target.value);
+                        e.target.value = "";
+                      }
+                    }}
+                  />
 
-                  <small>Example: React, Node.js, MongoDB, Python</small>
+                  <small>Press Enter to add skill</small>
                 </div>
 
                 <div className={styles.skills}>
-                  <span>
-                    React <b>x</b>
-                  </span>
-                  <span>
-                    Node.js <b>×</b>
-                  </span>
-                  <span>
-                    MongoDB <b>×</b>
-                  </span>
-                  <span>
-                    JavaScript <b>×</b>
-                  </span>
+                  {data.skills.map((skill, index) => (
+                    <span key={index}>
+                      {skill}
+                      <X
+                        onClick={() => handleRemoveSkill(index)}
+                        className={styles.crossIcon}
+                      />
+                    </span>
+                  ))}
                 </div>
               </div>
 
@@ -148,19 +251,46 @@ const BecomeFreelancer = () => {
                 </div>
 
                 <div className={styles.projectBox}>
-                  <div className={styles.field}>
-                    <label>Project URL</label>
+                  {data.projects.map((project, index) => (
+                    <div className={styles.projectDetailsContainer} key={index}>
+                      <div className={styles.field}>
+                        <label>Project URL</label>
 
-                    <input type="url" placeholder="https://yourproject.com" />
-                  </div>
+                        <input
+                          type="url"
+                          placeholder="https://yourproject.com"
+                          name="link"
+                          value={project.link}
+                          onChange={(e) => handleProjectDetailsChange(index, e)}
+                        />
+                      </div>
 
-                  <div className={styles.field}>
-                    <label>Project Description</label>
+                      <div className={styles.field}>
+                        <label>Project Description</label>
 
-                    <textarea rows="2" placeholder="Describe your project..." />
-                  </div>
+                        <textarea
+                          rows="2"
+                          placeholder="Describe your project..."
+                          name="details"
+                          value={project.details}
+                          onChange={(e) => handleProjectDetailsChange(index, e)}
+                        />
 
-                  <button type="button" className={styles.addButton}>
+                        <button
+                          className={styles.removeProjectBtn}
+                          onClick={() => handleRemoveProject(index)}
+                        >
+                          Remove project
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+
+                  <button
+                    type="button"
+                    className={styles.addButton}
+                    onClick={handleAddProject}
+                  >
                     + Add Another Project
                   </button>
                 </div>
