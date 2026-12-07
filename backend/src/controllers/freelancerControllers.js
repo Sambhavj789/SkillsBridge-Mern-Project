@@ -2,17 +2,19 @@ import freelancerModel from "../models/Freelancer.js";
 import userModel from "../models/User.js";
 
 async function activeFreelancer(req, res) {
-  const { userId, bio, skills, hourlyRate, experience, projects } = req.body;
+  const { bio, skills, hourlyRate, experience, projects } = req.body;
+  const { userId } = req.user;
   const { profilePic, resume } = req.files;
+  // console.log(profilePic, req.files);
   const newFreelancer = new freelancerModel({
     user: userId,
     bio,
     skills,
     hourlyRate,
     experience,
-    projects,
-    profilePic,
-    resume,
+    JSON.parse(projects),
+    profilePic: profilePic[0].filename,
+    resume: resume[0].filename,
   });
 
   const newFreelancerData = await newFreelancer.save();
