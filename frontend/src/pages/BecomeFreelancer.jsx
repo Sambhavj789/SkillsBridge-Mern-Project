@@ -1,6 +1,7 @@
 import { useState } from "react";
 import styles from "./BecomeFreelancer.module.css";
 import { X } from "lucide-react";
+import api from "../api/api";
 
 const BecomeFreelancer = () => {
   const [data, setData] = useState({
@@ -57,8 +58,22 @@ const BecomeFreelancer = () => {
     });
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
+    // console.log(data);F
+    const formData = new FormData();
+    for (let key in data) {
+      if (key == "projects" || key == "skills") {
+        formData.append(key, JSON.stringify(data[key]));
+      } else {
+        formData.append(key, data[key]);
+      }
+    }
+    const response = await api.post("/freelancer/active", formData);
+    if (response.data.success) {
+      alert("Freelancer Profile Created!");
+    }
+    console.log(response);
   }
 
   return (
@@ -319,7 +334,13 @@ const BecomeFreelancer = () => {
 
                   <span className={styles.browseButton}>Browse</span>
 
-                  <input type="file" accept=".pdf" hidden />
+                  <input
+                    type="file"
+                    accept=".pdf"
+                    hidden
+                    name="resume"
+                    onChange={handleChange}
+                  />
                 </label>
               </div>
 
@@ -329,9 +350,11 @@ const BecomeFreelancer = () => {
                   By continuing, you agree to SkillsBridge Terms & Conditions.
                 </p>
 
-                <button type="button" className={styles.submitButton}>
-                  Create Freelancer Profile →
-                </button>
+                <input
+                  type="submit"
+                  className={styles.submitButton}
+                  value={"Create Freelancer Profile →"}
+                />
               </div>
             </form>
           </div>

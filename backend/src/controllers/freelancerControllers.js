@@ -5,14 +5,13 @@ async function activeFreelancer(req, res) {
   const { bio, skills, hourlyRate, experience, projects } = req.body;
   const { userId } = req.user;
   const { profilePic, resume } = req.files;
-  // console.log(profilePic, req.files);
   const newFreelancer = new freelancerModel({
     user: userId,
     bio,
-    skills,
+    skills: JSON.parse(skills),
     hourlyRate,
     experience,
-    JSON.parse(projects),
+    projects: JSON.parse(projects),
     profilePic: profilePic[0].filename,
     resume: resume[0].filename,
   });
