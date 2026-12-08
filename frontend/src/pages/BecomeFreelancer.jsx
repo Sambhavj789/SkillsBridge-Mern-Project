@@ -60,7 +60,7 @@ const BecomeFreelancer = () => {
 
   async function handleSubmit(e) {
     e.preventDefault();
-    // console.log(data);F
+    // console.log(data);
     const formData = new FormData();
     for (let key in data) {
       if (key == "projects" || key == "skills") {
@@ -72,6 +72,17 @@ const BecomeFreelancer = () => {
     const response = await api.post("/freelancer/active", formData);
     if (response.data.success) {
       alert("Freelancer Profile Created!");
+      setData({
+        profilePic: null,
+        bio: "",
+        expertise: "",
+        experience: "",
+        hourlyRate: 0,
+        location: "",
+        skills: [],
+        projects: [{ link: "", details: "" }],
+        resume: null,
+      });
     }
     console.log(response);
   }
