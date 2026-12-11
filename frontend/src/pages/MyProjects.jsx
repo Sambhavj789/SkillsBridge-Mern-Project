@@ -1,5 +1,6 @@
 import styles from "./MyProjects.module.css";
-
+import AddProjectModel from "../components/AddProjectModel";
+import { useState } from "react";
 const projects = [
   {
     _id: "1",
@@ -117,10 +118,18 @@ const stats = [
 ];
 
 function MyProjects() {
+  const [isModelOpen, setIsModelOpen] = useState(false);
+
   return (
     <div className={styles.page}>
-      <div className={styles.container}>
+      {isModelOpen && (
+        <AddProjectModel
+          isModelOpen={isModelOpen}
+          setIsModelOpen={setIsModelOpen}
+        />
+      )}
 
+      <div className={styles.container}>
         {/* Page Header */}
         <div className={styles.pageHeader}>
           <div>
@@ -132,7 +141,10 @@ function MyProjects() {
             </p>
           </div>
 
-          <button className={styles.uploadBtn}>
+          <button
+            className={styles.uploadBtn}
+            onClick={() => setIsModelOpen(true)}
+          >
             <span>+</span> Upload New Project
           </button>
         </div>
@@ -141,9 +153,7 @@ function MyProjects() {
         <div className={styles.statsGrid}>
           {stats.map((stat) => (
             <div className={styles.statCard} key={stat.label}>
-              <div
-                className={`${styles.statIcon} ${styles[stat.color]}`}
-              >
+              <div className={`${styles.statIcon} ${styles[stat.color]}`}>
                 {stat.icon}
               </div>
 
@@ -157,7 +167,6 @@ function MyProjects() {
 
         {/* Projects Section */}
         <div className={styles.projectsSection}>
-
           <div className={styles.sectionTop}>
             <div>
               <h2>Your Projects</h2>
@@ -165,8 +174,7 @@ function MyProjects() {
             </div>
 
             <div className={styles.applicantSummary}>
-              <span className={styles.applicantIcon}>♙</span>
-              3 Total Applicants
+              <span className={styles.applicantIcon}>♙</span>3 Total Applicants
             </div>
           </div>
 
@@ -182,12 +190,11 @@ function MyProjects() {
           <div className={styles.projectList}>
             {projects.map((project) => {
               const acceptedApplicant = project.applicants.find(
-                (applicant) => applicant.status === "accept"
+                (applicant) => applicant.status === "accept",
               );
 
               return (
                 <div className={styles.projectCard} key={project._id}>
-
                   {/* Project Header */}
                   <div className={styles.projectHeader}>
                     <div className={styles.projectTitleArea}>
@@ -214,9 +221,7 @@ function MyProjects() {
                   </div>
 
                   {/* Description */}
-                  <p className={styles.description}>
-                    {project.description}
-                  </p>
+                  <p className={styles.description}>{project.description}</p>
 
                   {/* Skills */}
                   <div className={styles.skills}>
@@ -229,9 +234,7 @@ function MyProjects() {
                   <div className={styles.projectDetails}>
                     <div>
                       <span>Budget</span>
-                      <strong>
-                        ₹{project.budget.toLocaleString("en-IN")}
-                      </strong>
+                      <strong>₹{project.budget.toLocaleString("en-IN")}</strong>
                     </div>
 
                     <div>
@@ -241,9 +244,7 @@ function MyProjects() {
 
                     <div>
                       <span>Proposals</span>
-                      <strong>
-                        {project.applicants.length} Applicants
-                      </strong>
+                      <strong>{project.applicants.length} Applicants</strong>
                     </div>
                   </div>
 
@@ -266,9 +267,7 @@ function MyProjects() {
                   <div className={styles.applicantsSection}>
                     <div className={styles.applicantsHeader}>
                       <h4>Project Applicants</h4>
-                      <span>
-                        {project.applicants.length} Applications
-                      </span>
+                      <span>{project.applicants.length} Applications</span>
                     </div>
 
                     {project.applicants.length === 0 ? (
@@ -276,8 +275,8 @@ function MyProjects() {
                         <div>♙</div>
                         <h4>No applicants yet</h4>
                         <p>
-                          Freelancers who apply for this project
-                          will appear here.
+                          Freelancers who apply for this project will appear
+                          here.
                         </p>
                       </div>
                     ) : (
@@ -295,13 +294,9 @@ function MyProjects() {
                                 />
 
                                 <div>
-                                  <h4>
-                                    {applicant.freelancer.name}
-                                  </h4>
+                                  <h4>{applicant.freelancer.name}</h4>
 
-                                  <p>
-                                    {applicant.freelancer.expertise}
-                                  </p>
+                                  <p>{applicant.freelancer.expertise}</p>
 
                                   <small>
                                     {applicant.freelancer.experience}
@@ -314,13 +309,9 @@ function MyProjects() {
                               <div className={styles.bidInfo}>
                                 <span>Proposed Budget</span>
                                 <strong>
-                                  ₹{applicant.bidAmount.toLocaleString(
-                                    "en-IN"
-                                  )}
+                                  ₹{applicant.bidAmount.toLocaleString("en-IN")}
                                 </strong>
-                                <small>
-                                  {applicant.completeDays} Days
-                                </small>
+                                <small>{applicant.completeDays} Days</small>
                               </div>
                             </div>
 
@@ -357,7 +348,6 @@ function MyProjects() {
                       </div>
                     )}
                   </div>
-
                 </div>
               );
             })}
