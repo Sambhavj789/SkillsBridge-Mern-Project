@@ -59,7 +59,8 @@ async function getClientProjects(req, res) {
     const projectId = clientProject._id;
     const allApplicants = await proposalModel
       .find({ project: projectId })
-      .populate("freelancer").lean();
+      .populate("freelancer")
+      .lean();
     data.push({ ...clientProject, applicants: allApplicants });
   }
   return res.send({
@@ -78,10 +79,19 @@ async function getAllProjects(req, res) {
   });
 }
 
+async function getProjectDetails(req, res) {
+  const { projectId } = req.params;
+  const projectDetails = await projectModel
+    .findById(projectId)
+    .populate("client");
+  return res.send({ success: true, message: "Success", data: projectDetails });
+}
+
 export {
   createProject,
   updateProject,
   deleteProject,
   getClientProjects,
   getAllProjects,
+  getProjectDetails,
 };
