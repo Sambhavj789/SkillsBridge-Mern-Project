@@ -72,11 +72,24 @@ async function getClientProjects(req, res) {
 }
 
 async function getAllProjects(req, res) {
-  const allProjects = await projectModel.find({ status: "pending" });
+  const page = Number(req.query.page) || 1;
+  const limit = Number(req.query.limit) || 10;
+  const skip = (page - 1) * limit;
+  const allProjects = await projectModel
+    .find({ status: "pending" })
+    .sort({ createdAt: -1 })
+    .skip(skip)
+    .limit(limit);
+
+  const totalProjects = await projectModel.countDocuments({
+    status: "pending",
+  });
+  const hasMoreData = totalProjects > page * limit;
   return res.send({
     success: true,
     message: "Success",
     data: allProjects,
+    pagination: { hasMoreData },
   });
 }
 
