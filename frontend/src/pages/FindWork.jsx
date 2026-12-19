@@ -3,7 +3,7 @@ import styles from "./FindWork.module.css";
 import { Search, Bookmark, ArrowUpRight, Clock3, Wallet } from "lucide-react";
 import api from "../api/api";
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
 const projects = [
   {
@@ -77,7 +77,7 @@ const projects = [
 ];
 
 const categories = [
-  "All Projects",
+  "All",
   "Web Development",
   "UI/UX Design",
   "Mobile Development",
@@ -88,12 +88,18 @@ const FindWork = () => {
   const [projectsData, setProjectsData] = useState([]);
   const [loading, setLoading] = useState(false);
   const [pagination, setPagination] = useState({ page: 1, hasMoreData: true });
+  const [query, setQuery] = useSearchParams();
+  const searchQuery = query.get("search") || "";
+  const categoryQuery = query.get("category") || "All";
+  const [searchInput, setSearchInput] = useState("");
 
   const navigate = useNavigate();
 
   async function getProjects() {
     setLoading(true);
-    const response = await api.get(`/projects?page=${pagination.page}`);
+    const response = await api.get(
+      `/projects?page=${pagination.page}&${query.toString()}`,
+    );
     const data = response.data.data;
     const paginationData = response.data?.pagination;
     console.log(data);
@@ -106,9 +112,26 @@ const FindWork = () => {
     setPagination({ ...pagination, page: pagination.page + 1 });
   }
 
+  async function getProjectAfterQuery() {
+    setLoading(true);
+    const response = await api.get(
+      `/projects?page=${pagination.page}&${query.toString()}`,
+    );
+    const data = response.data.data;
+    const paginationData = response.data?.pagination;
+    console.log(data);
+    setProjectsData(data);
+    setPagination({ ...pagination, hasMoreData: paginationData.hasMoreData });
+    setLoading(false);
+  }
+
   useEffect(() => {
     getProjects();
   }, [pagination.page]);
+
+  useEffect(() => {
+    getProjectAfterQuery();
+  }, [query]);
 
   function formatPostedDate(createdDate) {
     // Logic to format date
@@ -117,6 +140,18 @@ const FindWork = () => {
 
   function handleViewDetails(projectId) {
     navigate(`/project/${projectId}`);
+  }
+
+  function handleSearchQueryChange() {
+    query.set("search", searchInput);
+    setPagination({ page: 1, hasMoreData: true });
+    setQuery(query);
+  }
+
+  function handleSearchCategoryChange(newCategory) {
+    query.set("category", newCategory);
+    setPagination({ page: 1, hasMoreData: true });
+    setQuery(query);
   }
 
   return (
@@ -138,9 +173,13 @@ const FindWork = () => {
             <input
               type="text"
               placeholder="Search projects, skills or keywords..."
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
             />
 
-            <button type="button">Search</button>
+            <button type="button" onClick={handleSearchQueryChange}>
+              Search
+            </button>
           </div>
         </section>
 
@@ -150,7 +189,8 @@ const FindWork = () => {
             <button
               key={category}
               type="button"
-              className={index === 0 ? styles.activeCategory : ""}
+              className={categoryQuery == category ? styles.activeCategory : ""}
+              onClick={() => handleSearchCategoryChange(category)}
             >
               {category}
             </button>
@@ -163,8 +203,6 @@ const FindWork = () => {
             <h2>Available Projects</h2>
             <span>Showing {projectsData.length} projects</span>
           </div>
-
-          <button className={styles.addProject}>Add Project</button>
         </section>
 
         {/* Project List */}

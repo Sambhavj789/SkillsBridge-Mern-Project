@@ -310,12 +310,16 @@ function MyProjects() {
                           ✓ Freelancer Hired
                         </span>
 
-                        <button
-                          className={styles.markCompleteButton}
-                          onClick={() => handleMarkProjectComplete(project._id)}
-                        >
-                          Mark Completed
-                        </button>
+                        {project.status != "completed" && (
+                          <button
+                            className={styles.markCompleteButton}
+                            onClick={() =>
+                              handleMarkProjectComplete(project._id)
+                            }
+                          >
+                            Mark Completed
+                          </button>
+                        )}
                       </div>
                     )}
                   </div>
