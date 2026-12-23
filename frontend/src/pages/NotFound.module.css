@@ -1,0 +1,77 @@
+.page {
+  min-height: calc(100vh - 76px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  font-family: Inter, sans-serif;
+  background: #faf9fc;
+}
+
+.card {
+  max-width: 440px;
+  width: 100%;
+  text-align: center;
+  background: #ffffff;
+  border: 1px solid #e8e7ed;
+  border-radius: 18px;
+  padding: 40px 28px;
+}
+
+.code {
+  display: inline-block;
+  font-size: 52px;
+  font-weight: 900;
+  color: #6028d7;
+  line-height: 1;
+  letter-spacing: -2px;
+}
+
+.card h1 {
+  margin: 14px 0 8px;
+  font-size: 24px;
+  color: #171421;
+}
+
+.card p {
+  color: #625e6d;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.primaryBtn,
+.secondaryBtn {
+  text-decoration: none;
+  padding: 11px 18px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.primaryBtn {
+  background: #6028d7;
+  color: #ffffff;
+}
+
+.primaryBtn:hover {
+  background: #4d1db8;
+}
+
+.secondaryBtn {
+  border: 1px solid #e0dcea;
+  color: #24212c;
+}
+
+.secondaryBtn:hover {
+  border-color: #6028d7;
+  color: #6028d7;
+}

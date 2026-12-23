@@ -1,19 +1,26 @@
 import { useState } from "react";
 import styles from "./Login.module.css";
 import { useUser } from "../context/UserContext";
-import { useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 
 const Login = () => {
   const { login } = useUser();
+  const [isShowPassword, setIsShowPassword] = useState(false);
   const [data, setData] = useState({
     email: "",
     password: "",
   });
   const navigate = useNavigate();
+  const location = useLocation();
+  const from = location.state?.from || "/find-work";
 
   function handleChange(event) {
     const { name, value } = event.target;
     setData({ ...data, [name]: value });
+  }
+
+  function toggleShowPassword() {
+    setIsShowPassword(!isShowPassword);
   }
 
   async function handleSubmit(e) {
@@ -21,7 +28,7 @@ const Login = () => {
     const response = await login(data);
     if (response.success) {
       alert("Login Successfully");
-      navigate("/find-work");
+      navigate(from, { replace: true });
     } else {
       alert(response.message);
     }
@@ -35,7 +42,7 @@ const Login = () => {
             <div className={styles.imageWrapper}>
               <img
                 src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?w=900"
-                alt="Workora professionals"
+                alt="SkillsBridge professionals"
               />
             </div>
 
@@ -78,7 +85,7 @@ const Login = () => {
           <div className={styles.topText}>
             <p>
               Don't have an account?
-              <a href="/register"> Sign up</a>
+              <Link to="/register"> Sign up</Link>
             </p>
           </div>
 
@@ -114,7 +121,7 @@ const Login = () => {
 
               <div className={styles.passwordWrapper}>
                 <input
-                  type="password"
+                  type={isShowPassword ? "text" : "password"}
                   id="password"
                   name="password"
                   value={data.password}
@@ -123,8 +130,12 @@ const Login = () => {
                   required
                 />
 
-                <button type="button" className={styles.showPassword}>
-                  Show
+                <button
+                  type="button"
+                  className={styles.showPassword}
+                  onClick={toggleShowPassword}
+                >
+                  {isShowPassword ? "Hide" : "Show"}
                 </button>
               </div>
             </div>

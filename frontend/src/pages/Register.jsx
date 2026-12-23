@@ -1,10 +1,11 @@
 import { useState } from "react";
 import styles from "./Register.module.css";
 import { useUser } from "../context/UserContext";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 const Register = () => {
   const { register } = useUser();
   const [isShowPassword, setIsShowPassword] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const navigate = useNavigate();
 
   const [data, setData] = useState({
@@ -25,14 +26,19 @@ const Register = () => {
 
   async function handleSubmit(e) {
     e.preventDefault();
-    console.log(data);
-    const response = await register(data);
-    console.log(response);
-    if (response.success) {
-      alert("Registered Successfully");
-      navigate("/login");
-    } else {
-      alert("Registered Failed");
+    if (isSubmitting) return;
+
+    try {
+      setIsSubmitting(true);
+      const response = await register(data);
+      if (response.success) {
+        alert("Registered Successfully");
+        navigate("/login");
+      } else {
+        alert(response.message || "Registration Failed");
+      }
+    } finally {
+      setIsSubmitting(false);
     }
   }
 
@@ -45,7 +51,7 @@ const Register = () => {
             <div className={styles.imageWrapper}>
               <img
                 src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?w=900"
-                alt="Workora community"
+                alt="SkillsBridge community"
               />
             </div>
 
@@ -87,7 +93,7 @@ const Register = () => {
           <div className={styles.topText}>
             <p>
               Already have an account?
-              <a href="/login"> Log in</a>
+              <Link to="/login"> Log in</Link>
             </p>
           </div>
 
@@ -96,7 +102,7 @@ const Register = () => {
 
             <h2>Create your account</h2>
 
-            <p>Join Workora and start your journey today.</p>
+            <p>Join SkillsBridge and start your journey today.</p>
           </div>
 
           <form onSubmit={handleSubmit}>
@@ -177,8 +183,12 @@ const Register = () => {
             </div>
 
             {/* Submit */}
-            <button type="submit" className={styles.submitBtn}>
-              Create Account
+            <button
+              type="submit"
+              className={styles.submitBtn}
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? "Creating Account..." : "Create Account"}
               <span>→</span>
             </button>
           </form>

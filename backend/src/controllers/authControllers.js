@@ -87,7 +87,12 @@ async function login(req, res) {
   });
 }
 async function logout(req, res) {
-  res.clearCookie("token");
+  const isProduction = process.env.MODE == "production";
+  res.clearCookie("token", {
+    httpOnly: true,
+    secure: isProduction,
+    sameSite: isProduction ? "none" : "lax",
+  });
   return res.send({ success: true, message: "Logout Successfully" });
 }
 async function getMe(req, res) {

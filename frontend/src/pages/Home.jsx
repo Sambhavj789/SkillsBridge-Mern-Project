@@ -1,4 +1,6 @@
 import styles from "./Home.module.css";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 
 const categories = [
   { icon: "⌘", name: "Web Development", jobs: "120+ Projects" },
@@ -14,7 +16,7 @@ const projects = [
     title: "Build a Modern E-commerce Website",
     description:
       "Looking for a developer to build a responsive e-commerce platform with payment integration.",
-    budget: "$500 - $800",
+    budget: "₹15,000 - ₹25,000",
     type: "Fixed Price",
     skills: ["React", "Node.js", "MongoDB"],
     proposals: "8 proposals",
@@ -25,7 +27,7 @@ const projects = [
     title: "Design a SaaS Dashboard UI",
     description:
       "Need a professional UI designer to create a clean and modern dashboard experience.",
-    budget: "$200 - $350",
+    budget: "₹8,000 - ₹12,000",
     type: "Fixed Price",
     skills: ["Figma", "UI Design", "Prototyping"],
     proposals: "12 proposals",
@@ -36,7 +38,7 @@ const projects = [
     title: "Develop a Business Landing Page",
     description:
       "Create a responsive landing page for a growing business with a focus on conversion.",
-    budget: "$150 - $250",
+    budget: "₹5,000 - ₹8,000",
     type: "Fixed Price",
     skills: ["HTML", "CSS", "JavaScript"],
     proposals: "5 proposals",
@@ -46,6 +48,15 @@ const projects = [
 ];
 
 const Home = () => {
+  const [search, setSearch] = useState("");
+  const navigate = useNavigate();
+
+  function handleSearch(e) {
+    e.preventDefault();
+    const term = search.trim();
+    navigate(term ? `/find-work?search=${encodeURIComponent(term)}` : "/find-work");
+  }
+
   return (
     <div className={styles.home}>
       {/* Hero Section */}
@@ -68,23 +79,25 @@ const Home = () => {
               projects, and turn your skills into opportunities.
             </p>
 
-            <div className={styles.searchBox}>
+            <form className={styles.searchBox} onSubmit={handleSearch}>
               <span>⌕</span>
               <input
                 type="text"
                 placeholder="What service are you looking for?"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
               />
-              <button>Explore</button>
-            </div>
+              <button type="submit">Explore</button>
+            </form>
 
             <div className={styles.heroActions}>
-              <a href="/register" className={styles.primaryBtn}>
+              <Link to="/register" className={styles.primaryBtn}>
                 Find Opportunities <span>→</span>
-              </a>
+              </Link>
 
-              <a href="/projects" className={styles.textBtn}>
+              <Link to="/find-work" className={styles.textBtn}>
                 Explore Projects
-              </a>
+              </Link>
             </div>
 
             <div className={styles.heroNote}>
@@ -114,7 +127,7 @@ const Home = () => {
               <p>Looking for a React Developer</p>
 
               <div className={styles.floatBottom}>
-                <strong>$450</strong>
+                <strong>₹15,000</strong>
                 <span>Fixed budget</span>
               </div>
             </div>
@@ -162,19 +175,17 @@ const Home = () => {
             </p>
           </div>
 
-          <a href="/categories" className={styles.viewAll}>
+          <Link to="/find-work" className={styles.viewAll}>
             View all categories →
-          </a>
+          </Link>
         </div>
 
         <div className={styles.categoryGrid}>
-          {categories.map((category, index) => (
-            <a
-              href={`/categories/${category.name
-                .toLowerCase()
-                .replaceAll(" ", "-")}`}
+          {categories.map((category) => (
+            <Link
+              to={`/find-work?category=${encodeURIComponent(category.name)}`}
               className={styles.categoryCard}
-              key={index}
+              key={category.name}
             >
               <div className={styles.categoryIcon}>
                 {category.icon}
@@ -184,7 +195,7 @@ const Home = () => {
               <p>{category.jobs}</p>
 
               <span className={styles.categoryArrow}>↗</span>
-            </a>
+            </Link>
           ))}
         </div>
       </section>
@@ -202,9 +213,9 @@ const Home = () => {
               </p>
             </div>
 
-            <a href="/projects" className={styles.viewAll}>
+            <Link to="/find-work" className={styles.viewAll}>
               Browse projects →
-            </a>
+            </Link>
           </div>
 
           <div className={styles.projectGrid}>
@@ -236,9 +247,9 @@ const Home = () => {
                     <p>{project.proposals}</p>
                   </div>
 
-                  <a href="/projects" className={styles.applyBtn}>
+                  <Link to="/find-work" className={styles.applyBtn}>
                     View Details →
-                  </a>
+                  </Link>
                 </div>
               </article>
             ))}
@@ -333,9 +344,9 @@ const Home = () => {
               </div>
             </div>
 
-            <a href="/register" className={styles.primaryBtn}>
+            <Link to="/register" className={styles.primaryBtn}>
               Join the Community →
-            </a>
+            </Link>
           </div>
 
           <div className={styles.whyImage}>
@@ -363,13 +374,13 @@ const Home = () => {
         </div>
 
         <div className={styles.ctaActions}>
-          <a href="/register" className={styles.ctaPrimary}>
+          <Link to="/register" className={styles.ctaPrimary}>
             Get Started →
-          </a>
+          </Link>
 
-          <a href="/projects" className={styles.ctaSecondary}>
+          <Link to="/find-work" className={styles.ctaSecondary}>
             Explore Projects
-          </a>
+          </Link>
         </div>
       </section>
     </div>

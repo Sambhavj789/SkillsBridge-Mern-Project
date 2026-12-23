@@ -1,12 +1,10 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   Search,
   MapPin,
-  Star,
   ArrowUpRight,
   BriefcaseBusiness,
-  Clock3,
   BadgeCheck,
 } from "lucide-react";
 
@@ -22,77 +20,25 @@ const categories = [
   "Digital Marketing",
 ];
 
-const freelancers = [
-  {
-    id: 1,
-    name: "Aarav Sharma",
-    role: "Full Stack Developer",
-    location: "Lucknow, India",
-    rating: 4.9,
-    projects: 24,
-    hourlyRate: "₹800/hr",
-    bio: "I build scalable web applications using React, Node.js and MongoDB.",
-    skills: ["React", "Node.js", "MongoDB", "Express"],
-    initials: "AS",
-    available: true,
-  },
-  {
-    id: 2,
-    name: "Priya Verma",
-    role: "UI/UX Designer",
-    location: "Delhi, India",
-    rating: 5.0,
-    projects: 18,
-    hourlyRate: "₹700/hr",
-    bio: "Creating clean, intuitive and user-friendly digital experiences.",
-    skills: ["Figma", "UI Design", "Wireframing", "Prototyping"],
-    initials: "PV",
-    available: true,
-  },
-  {
-    id: 3,
-    name: "Rahul Mehta",
-    role: "Frontend Developer",
-    location: "Mumbai, India",
-    rating: 4.8,
-    projects: 31,
-    hourlyRate: "₹650/hr",
-    bio: "Specialized in responsive websites and modern frontend development.",
-    skills: ["React", "JavaScript", "Tailwind CSS", "Next.js"],
-    initials: "RM",
-    available: false,
-  },
-  {
-    id: 4,
-    name: "Ananya Singh",
-    role: "Graphic Designer",
-    location: "Jaipur, India",
-    rating: 4.9,
-    projects: 16,
-    hourlyRate: "₹500/hr",
-    bio: "Helping brands communicate through thoughtful visual design.",
-    skills: ["Photoshop", "Illustrator", "Branding", "Canva"],
-    initials: "AS",
-    available: true,
-  },
-];
-
 function FindTalent() {
   const [freelancerData, setFreelancerData] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   async function getFreelancers() {
-    setLoading(true);
-    const response = await api.get("/freelancer");
-    const data = response.data.data;
-    console.log(data);
-    setFreelancerData(data);
-    setLoading(false);
+    try {
+      setLoading(true);
+      const response = await api.get("/freelancer");
+      setFreelancerData(response.data.data);
+    } catch (err) {
+      console.log(err);
+    } finally {
+      setLoading(false);
+    }
   }
 
   function getProfileImageUrl(profilePicUrl) {
-    const IMAGE_URL = `${import.meta.env.VITE_API_URL}/uploads/${profilePicUrl}`;
-    return IMAGE_URL;
+    if (!profilePicUrl) return "";
+    return `${import.meta.env.VITE_API_URL}/uploads/${profilePicUrl}`;
   }
 
   useEffect(() => {
@@ -158,15 +104,27 @@ function FindTalent() {
               ))}
             </div>
 
+            {loading && (
+              <p className={styles.loadingText}>Loading freelancers...</p>
+            )}
+
             <div className={styles.freelancerList}>
               {freelancerData.map((freelancer) => (
                 <article className={styles.freelancerCard} key={freelancer._id}>
                   <div className={styles.profileTop}>
                     <div className={styles.avatar}>
-                      <img
-                        src={getProfileImageUrl(freelancer.profilePic)}
-                        alt={freelancer.user?.name + " 's profile image"}
-                      />
+                      {freelancer.profilePic ? (
+                        <img
+                          src={getProfileImageUrl(freelancer.profilePic)}
+                          alt={`${freelancer.user?.name || "Freelancer"}'s profile image`}
+                        />
+                      ) : (
+                        <span>
+                          {(freelancer.user?.name || "F")
+                            .charAt(0)
+                            .toUpperCase()}
+                        </span>
+                      )}
                     </div>
 
                     <div className={styles.profileInfo}>
@@ -183,13 +141,13 @@ function FindTalent() {
                       </div>
                     </div>
 
-                    <button
-                      type="button"
+                    <Link
+                      to={`/freelancer/${freelancer._id}`}
                       className={styles.profileArrow}
                       aria-label="View freelancer"
                     >
                       <ArrowUpRight size={19} />
-                    </button>
+                    </Link>
                   </div>
 
                   <p className={styles.bio}>{freelancer.bio}</p>

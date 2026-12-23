@@ -12,6 +12,7 @@ import BecomeFreelancer from "./pages/BecomeFreelancer";
 import FreelancerProfile from "./pages/FreelancerProfile";
 import MyProjects from "./pages/MyProjects";
 import MyApplications from "./pages/MyApplications";
+import NotFound from "./pages/NotFound";
 import RoleBasedProtectedRoutes from "./protectedRoutes/RoleBasedProtectedRoutes";
 import WithoutLoginAccessRoutes from "./protectedRoutes/WithoutLoginAccessRoutes";
 function App() {
@@ -81,6 +82,7 @@ function App() {
               </RoleBasedProtectedRoutes>
             }
           />
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>
     </UserContextProvider>

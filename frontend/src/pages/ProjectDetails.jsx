@@ -15,6 +15,7 @@ import styles from "./ProjectDetails.module.css";
 import api from "../api/api";
 import ApplyProjectModel from "../components/ApplyProjectModel";
 import { useUser } from "../context/UserContext";
+import { getBookmarks, toggleBookmark } from "../utils/bookmarks";
 
 const formatBudget = (budget) => {
   if (budget == null) return "Not specified";
@@ -48,19 +49,13 @@ const ProjectDetails = () => {
   const [project, setProject] = useState({ requiredSkills: [], client: {} });
   const category = project.category;
   const [isModelOpen, setIsModelOpen] = useState(false);
+  const [bookmarks, setBookmarks] = useState(getBookmarks);
   const { user } = useUser();
 
-  async function getProjectData() {
-    try {
-      const response = await api.get(`/projects/${projectId}`);
-      console.log(response);
-      if (response.data?.success) {
-        setProject(response.data?.data);
-      }
-    } catch (err) {
-      console.log(err);
-      alert("Error Fetching the data");
-    }
+  const isBookmarked = bookmarks.includes(projectId);
+
+  function handleToggleBookmark() {
+    setBookmarks(toggleBookmark(projectId));
   }
 
   function handleApplyProject() {
@@ -73,8 +68,20 @@ const ProjectDetails = () => {
   }
 
   useEffect(() => {
+    async function getProjectData() {
+      try {
+        const response = await api.get(`/projects/${projectId}`);
+        if (response.data?.success) {
+          setProject(response.data?.data);
+        }
+      } catch (err) {
+        console.log(err);
+        alert("Error Fetching the data");
+      }
+    }
+
     getProjectData();
-  }, []);
+  }, [projectId]);
 
   return (
     <div className={styles.page}>
@@ -114,9 +121,14 @@ const ProjectDetails = () => {
           <button
             type="button"
             className={styles.bookmarkButton}
-            aria-label="Save project"
+            aria-label={isBookmarked ? "Remove bookmark" : "Save project"}
+            aria-pressed={isBookmarked}
+            onClick={handleToggleBookmark}
           >
-            <Bookmark size={19} />
+            <Bookmark
+              size={19}
+              fill={isBookmarked ? "currentColor" : "none"}
+            />
           </button>
         </section>
 
@@ -208,9 +220,11 @@ const ProjectDetails = () => {
                 <ArrowLeft className={styles.applyArrow} size={17} />
               </button>
 
-              <p className={styles.applyNote}>
-                Sign in to submit your proposal.
-              </p>
+              {!user && (
+                <p className={styles.applyNote}>
+                  Sign in to submit your proposal.
+                </p>
+              )}
             </section>
 
             {/* Client Card */}

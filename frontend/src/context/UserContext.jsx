@@ -13,7 +13,11 @@ function UserContextProvider({ children }) {
       setUser(response.data.data);
       return response.data;
     } catch (err) {
-      return { success: false, message: err.message };
+      return {
+        success: false,
+        message:
+          err.response?.data?.message || err.message || "Login Failed",
+      };
     }
   }
 
@@ -35,7 +39,11 @@ function UserContextProvider({ children }) {
 
       return response.data;
     } catch (err) {
-      return { success: false, message: err.message };
+      return {
+        success: false,
+        message:
+          err.response?.data?.message || err.message || "Registration Failed",
+      };
     }
   }
 
@@ -57,9 +65,10 @@ function UserContextProvider({ children }) {
     try {
       const response = await api.post("/auth/logout");
       console.log(response.data);
-      setUser(null);
     } catch (err) {
       console.log(err);
+    } finally {
+      setUser(null);
     }
   }
 
@@ -69,7 +78,7 @@ function UserContextProvider({ children }) {
 
   return (
     <UserContext.Provider
-      value={{ user, setUser, login, register, logout, loading }}
+      value={{ user, setUser, login, register, logout, getMe, loading }}
     >
       {children}
     </UserContext.Provider>

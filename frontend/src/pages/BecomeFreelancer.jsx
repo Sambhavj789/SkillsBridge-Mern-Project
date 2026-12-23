@@ -3,8 +3,11 @@ import styles from "./BecomeFreelancer.module.css";
 import { X } from "lucide-react";
 import api from "../api/api";
 import { useNavigate } from "react-router-dom";
+import { useUser } from "../context/UserContext";
 
 const BecomeFreelancer = () => {
+  const { getMe } = useUser();
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [data, setData] = useState({
     profilePic: null,
     bio: "",
@@ -63,32 +66,46 @@ const BecomeFreelancer = () => {
 
   async function handleSubmit(e) {
     e.preventDefault();
-    // console.log(data);
-    const formData = new FormData();
-    for (let key in data) {
-      if (key == "projects" || key == "skills") {
-        formData.append(key, JSON.stringify(data[key]));
-      } else {
-        formData.append(key, data[key]);
+    if (isSubmitting) return;
+
+    try {
+      setIsSubmitting(true);
+      const formData = new FormData();
+      for (let key in data) {
+        if (data[key] === null || data[key] === undefined) continue;
+
+        if (key == "projects" || key == "skills") {
+          formData.append(key, JSON.stringify(data[key]));
+        } else {
+          formData.append(key, data[key]);
+        }
       }
+
+      const response = await api.post("/freelancer/active", formData);
+      if (response.data?.success) {
+        alert("Freelancer Profile Created!");
+        setData({
+          profilePic: null,
+          bio: "",
+          expertise: "",
+          experience: "",
+          hourlyRate: 0,
+          location: "",
+          skills: [],
+          projects: [{ link: "", details: "" }],
+          resume: null,
+        });
+        // Token was refreshed by server with the new freelancer role.
+        // Re-fetch user so context state stays in sync.
+        await getMe();
+        navigate("/find-work");
+      }
+    } catch (err) {
+      console.log(err);
+      alert(err.response?.data?.message || "Some Error Occurred");
+    } finally {
+      setIsSubmitting(false);
     }
-    const response = await api.post("/freelancer/active", formData);
-    if (response.data.success) {
-      alert("Freelancer Profile Created!");
-      setData({
-        profilePic: null,
-        bio: "",
-        expertise: "",
-        experience: "",
-        hourlyRate: 0,
-        location: "",
-        skills: [],
-        projects: [{ link: "", details: "" }],
-        resume: null,
-      });
-    }
-    console.log(response);
-    navigate("/find-work");
   }
 
   return (
@@ -372,7 +389,12 @@ const BecomeFreelancer = () => {
                 <input
                   type="submit"
                   className={styles.submitButton}
-                  value={"Create Freelancer Profile →"}
+                  value={
+                    isSubmitting
+                      ? "Creating Profile..."
+                      : "Create Freelancer Profile →"
+                  }
+                  disabled={isSubmitting}
                 />
               </div>
             </form>

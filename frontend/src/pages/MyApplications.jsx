@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import styles from "./MyApplications.module.css";
 import api from "../api/api";
 
@@ -174,9 +175,9 @@ const MyApplications = () => {
             </p>
           </div>
 
-          <a href="/projects" className={styles.exploreBtn}>
+          <Link to="/find-work" className={styles.exploreBtn}>
             Explore Projects <span>→</span>
-          </a>
+          </Link>
         </div>
 
         {/* Statistics */}

@@ -1,80 +1,10 @@
 import styles from "./FindWork.module.css";
 
-import { Search, Bookmark, ArrowUpRight, Clock3, Wallet } from "lucide-react";
+import { Search, Bookmark, ArrowUpRight, Clock3 } from "lucide-react";
 import api from "../api/api";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-
-const projects = [
-  {
-    id: 1,
-    category: "Web Development",
-    title: "Build a Modern SaaS Dashboard",
-    description:
-      "Looking for a React developer to build a responsive dashboard with authentication and API integration.",
-    skills: ["React", "Node.js", "MongoDB"],
-    budget: "₹15,000 - ₹25,000",
-    posted: "2 hours ago",
-    proposals: "12 proposals",
-    featured: true,
-  },
-  {
-    id: 2,
-    category: "UI/UX Design",
-    title: "Design a Mobile Application UI",
-    description:
-      "Need a designer to create a clean and user-friendly mobile application design in Figma.",
-    skills: ["Figma", "UI Design", "Prototyping"],
-    budget: "₹8,000 - ₹12,000",
-    posted: "5 hours ago",
-    proposals: "8 proposals",
-  },
-  {
-    id: 3,
-    category: "Web Development",
-    title: "E-commerce Website Development",
-    description:
-      "Develop an e-commerce website with product management, shopping cart and payment integration.",
-    skills: ["MERN", "Express.js", "Razorpay"],
-    budget: "₹20,000 - ₹35,000",
-    posted: "1 day ago",
-    proposals: "18 proposals",
-    featured: true,
-  },
-  {
-    id: 4,
-    category: "Mobile Development",
-    title: "React Native Application",
-    description:
-      "Build a cross-platform mobile application with authentication and backend API integration.",
-    skills: ["React Native", "Expo", "Firebase"],
-    budget: "₹25,000 - ₹40,000",
-    posted: "1 day ago",
-    proposals: "6 proposals",
-  },
-  {
-    id: 5,
-    category: "Content Writing",
-    title: "Technical Blog Writing",
-    description:
-      "Looking for a technical writer to create engaging articles about programming and technology.",
-    skills: ["Writing", "SEO", "Technology"],
-    budget: "₹5,000 - ₹8,000",
-    posted: "2 days ago",
-    proposals: "9 proposals",
-  },
-  {
-    id: 6,
-    category: "Web Development",
-    title: "Backend API Development",
-    description:
-      "Create REST APIs with authentication, database integration and proper documentation.",
-    skills: ["Node.js", "Express", "MongoDB"],
-    budget: "₹12,000 - ₹20,000",
-    posted: "2 days ago",
-    proposals: "14 proposals",
-  },
-];
+import { getBookmarks, toggleBookmark } from "../utils/bookmarks";
 
 const categories = [
   "All",
@@ -84,74 +14,121 @@ const categories = [
   "Content Writing",
 ];
 
+function formatPostedDate(createdDate) {
+  if (!createdDate) return "Recently";
+
+  const created = new Date(createdDate);
+  if (Number.isNaN(created.getTime())) return "Recently";
+
+  const diffMs = Date.now() - created.getTime();
+  const minutes = Math.floor(diffMs / (1000 * 60));
+  if (minutes < 1) return "Just now";
+  if (minutes < 60) return `${minutes} min ago`;
+
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours} hour${hours === 1 ? "" : "s"} ago`;
+
+  const days = Math.floor(hours / 24);
+  if (days === 1) return "1 day ago";
+  if (days < 30) return `${days} days ago`;
+
+  return created.toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
+
 const FindWork = () => {
   const [projectsData, setProjectsData] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [pagination, setPagination] = useState({ page: 1, hasMoreData: true });
+  const [error, setError] = useState("");
+  const [page, setPage] = useState(1);
+  const [hasMoreData, setHasMoreData] = useState(true);
   const [query, setQuery] = useSearchParams();
   const searchQuery = query.get("search") || "";
   const categoryQuery = query.get("category") || "All";
-  const [searchInput, setSearchInput] = useState("");
+  const searchInputRef = useRef(null);
+  const [bookmarks, setBookmarks] = useState(getBookmarks);
 
   const navigate = useNavigate();
+  const queryString = query.toString();
 
-  async function getProjects() {
-    setLoading(true);
-    const response = await api.get(
-      `/projects?page=${pagination.page}&${query.toString()}`,
-    );
-    const data = response.data.data;
-    const paginationData = response.data?.pagination;
-    console.log(data);
-    setProjectsData([...projectsData, ...data]);
-    setPagination({ ...pagination, hasMoreData: paginationData.hasMoreData });
-    setLoading(false);
-  }
+  useEffect(() => {
+    let ignore = false;
+
+    async function fetchProjects() {
+      try {
+        setLoading(true);
+        setError("");
+
+        const params = new URLSearchParams(queryString);
+        params.set("page", page);
+
+        const response = await api.get(`/projects?${params.toString()}`);
+        if (ignore) return;
+
+        const data = response.data?.data || [];
+        const paginationData = response.data?.pagination;
+
+        setProjectsData((prev) => (page === 1 ? data : [...prev, ...data]));
+        setHasMoreData(Boolean(paginationData?.hasMoreData));
+      } catch (err) {
+        if (ignore) return;
+        console.log(err);
+        setError("Unable to load projects. Please try again.");
+      } finally {
+        if (!ignore) setLoading(false);
+      }
+    }
+
+    fetchProjects();
+
+    return () => {
+      ignore = true;
+    };
+  }, [queryString, page]);
 
   function handleLoadMoreProjects() {
-    setPagination({ ...pagination, page: pagination.page + 1 });
+    if (loading || !hasMoreData) return;
+    setPage((prev) => prev + 1);
   }
 
-  async function getProjectAfterQuery() {
-    setLoading(true);
-    const response = await api.get(
-      `/projects?page=${pagination.page}&${query.toString()}`,
-    );
-    const data = response.data.data;
-    const paginationData = response.data?.pagination;
-    console.log(data);
-    setProjectsData(data);
-    setPagination({ ...pagination, hasMoreData: paginationData.hasMoreData });
-    setLoading(false);
+  function handleSearchQueryChange(e) {
+    e?.preventDefault();
+    const nextQuery = new URLSearchParams(query);
+    const trimmedSearch = (searchInputRef.current?.value || "").trim();
+
+    if (trimmedSearch) {
+      nextQuery.set("search", trimmedSearch);
+    } else {
+      nextQuery.delete("search");
+    }
+
+    setPage(1);
+    setProjectsData([]);
+    setQuery(nextQuery);
   }
 
-  useEffect(() => {
-    getProjects();
-  }, [pagination.page]);
+  function handleSearchCategoryChange(newCategory) {
+    const nextQuery = new URLSearchParams(query);
+    if (newCategory === "All") {
+      nextQuery.delete("category");
+    } else {
+      nextQuery.set("category", newCategory);
+    }
 
-  useEffect(() => {
-    getProjectAfterQuery();
-  }, [query]);
+    setPage(1);
+    setProjectsData([]);
+    setQuery(nextQuery);
+  }
 
-  function formatPostedDate(createdDate) {
-    // Logic to format date
-    return createdDate;
+  function handleToggleBookmark(projectId) {
+    setBookmarks(toggleBookmark(projectId));
   }
 
   function handleViewDetails(projectId) {
     navigate(`/project/${projectId}`);
-  }
-
-  function handleSearchQueryChange() {
-    query.set("search", searchInput);
-    setPagination({ page: 1, hasMoreData: true });
-    setQuery(query);
-  }
-
-  function handleSearchCategoryChange(newCategory) {
-    query.set("category", newCategory);
-    setPagination({ page: 1, hasMoreData: true });
-    setQuery(query);
   }
 
   return (
@@ -167,29 +144,32 @@ const FindWork = () => {
 
         {/* Search */}
         <section className={styles.searchSection}>
-          <div className={styles.searchBox}>
+          <form className={styles.searchBox} onSubmit={handleSearchQueryChange}>
             <Search size={19} />
 
             <input
+              key={searchQuery}
+              ref={searchInputRef}
               type="text"
               placeholder="Search projects, skills or keywords..."
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
+              defaultValue={searchQuery}
             />
 
-            <button type="button" onClick={handleSearchQueryChange}>
-              Search
-            </button>
-          </div>
+            <button type="submit">Search</button>
+          </form>
         </section>
 
         {/* Categories */}
         <section className={styles.categories}>
-          {categories.map((category, index) => (
+          {categories.map((category) => (
             <button
               key={category}
               type="button"
-              className={categoryQuery == category ? styles.activeCategory : ""}
+              className={
+                categoryQuery.toLowerCase() === category.toLowerCase()
+                  ? styles.activeCategory
+                  : ""
+              }
               onClick={() => handleSearchCategoryChange(category)}
             >
               {category}
@@ -205,68 +185,95 @@ const FindWork = () => {
           </div>
         </section>
 
+        {error && <p className={styles.errorText}>{error}</p>}
+
         {/* Project List */}
         <section className={styles.projectList}>
-          {projectsData.map((project) => (
-            <article className={styles.projectCard} key={project._id}>
-              <div className={styles.cardMain}>
-                <div className={styles.cardTop}>
-                  <span className={styles.category}>{project.category}</span>
+          {projectsData.map((project) => {
+            const isBookmarked = bookmarks.includes(project._id);
+            const proposalsCount = project.proposals ?? 0;
 
-                  {project.featured && (
-                    <span className={styles.featured}>Featured</span>
-                  )}
+            return (
+              <article className={styles.projectCard} key={project._id}>
+                <div className={styles.cardMain}>
+                  <div className={styles.cardTop}>
+                    <span className={styles.category}>{project.category}</span>
+
+                    {project.featured && (
+                      <span className={styles.featured}>Featured</span>
+                    )}
+                  </div>
+
+                  <h3>{project.title}</h3>
+
+                  <p className={styles.description}>{project.description}</p>
+
+                  <div className={styles.skills}>
+                    {project.requiredSkills?.map((skill) => (
+                      <span key={skill}>{skill}</span>
+                    ))}
+                  </div>
+
+                  <div className={styles.projectMeta}>
+                    <span>
+                      <Clock3 size={14} />
+                      {formatPostedDate(project.createdAt)}
+                    </span>
+
+                    <span>
+                      {proposalsCount}{" "}
+                      {proposalsCount === 1 ? "proposal" : "proposals"}
+                    </span>
+                  </div>
                 </div>
 
-                <h3>{project.title}</h3>
+                <div className={styles.cardSide}>
+                  <button
+                    type="button"
+                    className={styles.bookmark}
+                    aria-label={
+                      isBookmarked ? "Remove bookmark" : "Bookmark project"
+                    }
+                    aria-pressed={isBookmarked}
+                    onClick={() => handleToggleBookmark(project._id)}
+                  >
+                    <Bookmark
+                      size={19}
+                      fill={isBookmarked ? "currentColor" : "none"}
+                    />
+                  </button>
 
-                <p className={styles.description}>{project.description}</p>
+                  <div className={styles.budget}>
+                    <span>Budget</span>
+                    <strong>
+                      {typeof project.budget === "number"
+                        ? `₹${project.budget.toLocaleString("en-IN")}`
+                        : project.budget}
+                    </strong>
+                    <small>Fixed Price</small>
+                  </div>
 
-                <div className={styles.skills}>
-                  {project.requiredSkills.map((skill) => (
-                    <span key={skill}>{skill}</span>
-                  ))}
+                  <button
+                    type="button"
+                    className={styles.viewBtn}
+                    onClick={() => handleViewDetails(project._id)}
+                  >
+                    View Details
+                    <ArrowUpRight size={15} />
+                  </button>
                 </div>
-
-                <div className={styles.projectMeta}>
-                  <span>
-                    <Clock3 size={14} />
-                    {formatPostedDate(project.createdAt)}
-                  </span>
-
-                  <span>{project.proposals}</span>
-                </div>
-              </div>
-
-              <div className={styles.cardSide}>
-                <button
-                  type="button"
-                  className={styles.bookmark}
-                  aria-label="Bookmark project"
-                >
-                  <Bookmark size={19} />
-                </button>
-
-                <div className={styles.budget}>
-                  <span>Budget</span>
-                  <strong>{project.budget}</strong>
-                  <small>Fixed Price</small>
-                </div>
-
-                <button
-                  type="button"
-                  className={styles.viewBtn}
-                  onClick={() => handleViewDetails(project._id)}
-                >
-                  View Details
-                  <ArrowUpRight size={15} />
-                </button>
-              </div>
-            </article>
-          ))}
+              </article>
+            );
+          })}
         </section>
 
-        {pagination.hasMoreData && (
+        {!loading && !error && projectsData.length === 0 && (
+          <p className={styles.emptyText}>
+            No projects found. Try a different search or category.
+          </p>
+        )}
+
+        {hasMoreData && (
           <div className={styles.pagination}>
             <button
               type="button"

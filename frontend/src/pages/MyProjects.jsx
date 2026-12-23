@@ -2,94 +2,17 @@ import styles from "./MyProjects.module.css";
 import AddProjectModel from "../components/AddProjectModel";
 import { useEffect, useState } from "react";
 import api from "../api/api";
-const projects = [
-  {
-    _id: "1",
-    title: "E-commerce Website Development",
-    description:
-      "Looking for an experienced MERN stack developer to build a modern e-commerce platform with payment integration, product management and admin dashboard.",
-    budget: 25000,
-    category: "Web Development",
-    requiredSkills: ["React.js", "Node.js", "MongoDB", "Express.js"],
-    status: "pending",
-    deadline: "30 Dec 2026",
-    applicants: [
-      {
-        _id: "101",
-        freelancer: {
-          name: "Rahul Sharma",
-          expertise: "MERN Stack Developer",
-          profilePic:
-            "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100",
-          experience: "2 Years",
-          location: "Lucknow, India",
-        },
-        bidAmount: 22000,
-        completeDays: 15,
-        proposalText:
-          "I have 2 years of experience in MERN stack development. I have previously developed multiple e-commerce applications with payment integration and admin dashboards.",
-        status: "pending",
-      },
-      {
-        _id: "102",
-        freelancer: {
-          name: "Amit Verma",
-          expertise: "Full Stack Developer",
-          profilePic:
-            "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=100",
-          experience: "3 Years",
-          location: "Delhi, India",
-        },
-        bidAmount: 24000,
-        completeDays: 20,
-        proposalText:
-          "I specialize in building scalable web applications using React and Node.js. I can deliver a complete solution with clean code and responsive UI.",
-        status: "pending",
-      },
-    ],
-  },
-  {
-    _id: "2",
-    title: "Student Management System",
-    description:
-      "Need a student management system for an educational institute with attendance, fee management and student records.",
-    budget: 18000,
-    category: "Web Development",
-    requiredSkills: ["React.js", "Node.js", "MongoDB"],
-    status: "in-progress",
-    deadline: "25 Dec 2026",
-    applicants: [
-      {
-        _id: "103",
-        freelancer: {
-          name: "Priya Singh",
-          expertise: "Frontend Developer",
-          profilePic:
-            "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100",
-          experience: "1.5 Years",
-          location: "Lucknow, India",
-        },
-        bidAmount: 16000,
-        completeDays: 12,
-        proposalText:
-          "I have experience developing educational dashboards and management systems using React.",
-        status: "accept",
-      },
-    ],
-  },
-  {
-    _id: "3",
-    title: "Portfolio Website",
-    description:
-      "A professional portfolio website with animations, responsive design and contact form.",
-    budget: 8000,
-    category: "Frontend Development",
-    requiredSkills: ["React.js", "Tailwind CSS", "JavaScript"],
-    status: "completed",
-    deadline: "10 Dec 2026",
-    applicants: [],
-  },
-];
+
+function formatDeadline(deadline) {
+  if (!deadline) return "N/A";
+  const date = new Date(deadline);
+  if (Number.isNaN(date.getTime())) return deadline;
+  return date.toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
 
 const stats = [
   {
@@ -287,7 +210,7 @@ function MyProjects() {
 
                     <div>
                       <span>Deadline</span>
-                      <strong>{project.deadline}</strong>
+                      <strong>{formatDeadline(project.deadline)}</strong>
                     </div>
 
                     <div>

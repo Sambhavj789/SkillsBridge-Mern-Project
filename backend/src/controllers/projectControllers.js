@@ -91,14 +91,24 @@ async function getAllProjects(req, res) {
     .skip(skip)
     .limit(limit);
 
-  const totalProjects = await projectModel.countDocuments({
-    status: "pending",
-  });
+  const proposalCounts = await proposalModel.aggregate([
+    { $match: { project: { $in: allProjects.map((project) => project._id) } } },
+    { $group: { _id: "$project", count: { $sum: 1 } } },
+  ]);
+  const countMap = new Map(
+    proposalCounts.map((item) => [String(item._id), item.count]),
+  );
+  const projectsWithProposals = allProjects.map((project) => ({
+    ...project.toObject(),
+    proposals: countMap.get(String(project._id)) || 0,
+  }));
+
+  const totalProjects = await projectModel.countDocuments(filter);
   const hasMoreData = totalProjects > page * limit;
   return res.send({
     success: true,
     message: "Success",
-    data: allProjects,
+    data: projectsWithProposals,
     pagination: { hasMoreData },
   });
 }

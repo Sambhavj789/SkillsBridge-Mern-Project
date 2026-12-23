@@ -197,6 +197,13 @@
   gap: 14px;
 }
 
+.loadingText {
+  text-align: center;
+  color: #777381;
+  font-size: 13px;
+  padding: 16px 0;
+}
+
 .freelancerCard {
   border: 1px solid #e9e6ef;
   border-radius: 9px;
@@ -229,6 +236,12 @@
   height: 90%;
   border-radius: 50%;
   object-fit: cover;
+}
+
+.avatar>span {
+  font-weight: 700;
+  color: #6028d7;
+  font-size: 18px;
 }
 
 .profileInfo {
@@ -277,6 +290,8 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  text-decoration: none;
+  flex-shrink: 0;
 }
 
 .profileArrow:hover {

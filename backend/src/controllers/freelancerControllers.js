@@ -7,16 +7,31 @@ async function activeFreelancer(req, res) {
   const { bio, skills, hourlyRate, experience, projects, location, expertise } =
     req.body;
   const { userId } = req.user;
-  const { profilePic, resume } = req.files;
+  const profilePicFile = req.files?.profilePic?.[0];
+  const resumeFile = req.files?.resume?.[0];
+
+  let parsedSkills = [];
+  let parsedProjects = [];
+  try {
+    parsedSkills = skills ? JSON.parse(skills) : [];
+  } catch {
+    parsedSkills = [];
+  }
+  try {
+    parsedProjects = projects ? JSON.parse(projects) : [];
+  } catch {
+    parsedProjects = [];
+  }
+
   const newFreelancer = new freelancerModel({
     user: userId,
     bio,
-    skills: JSON.parse(skills),
+    skills: parsedSkills,
     hourlyRate,
     experience,
-    projects: JSON.parse(projects),
-    profilePic: profilePic[0].filename,
-    resume: resume[0].filename,
+    projects: parsedProjects,
+    profilePic: profilePicFile?.filename,
+    resume: resumeFile?.filename,
     location,
     expertise,
   });

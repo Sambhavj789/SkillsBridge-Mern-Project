@@ -11,18 +11,6 @@ function FreelancerProfile() {
     projects: [],
   });
 
-  async function getData() {
-    try {
-      const response = await api.get(`/freelancer/${id}`);
-      console.log(response);
-      if (response.data?.success) {
-        setFreelancerData(response.data?.data);
-      }
-    } catch (err) {
-      console.log(err);
-    }
-  }
-
   function getFileUrl(url) {
     // 1796724303343-user-logo.webp --> http://localhost:4400/uploads/1796724303343-user-logo.webp
     const BACKEND_URL = `${import.meta.env.VITE_API_URL}/uploads/${url}`;
@@ -30,8 +18,19 @@ function FreelancerProfile() {
   }
 
   useEffect(() => {
+    async function getData() {
+      try {
+        const response = await api.get(`/freelancer/${id}`);
+        if (response.data?.success) {
+          setFreelancerData(response.data?.data);
+        }
+      } catch (err) {
+        console.log(err);
+      }
+    }
+
     getData();
-  }, []);
+  }, [id]);
 
   const {
     user,

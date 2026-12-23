@@ -1,16 +1,37 @@
 import { useUser } from "../context/UserContext";
-import { Navigate } from "react-router-dom";
+import { Navigate, useLocation } from "react-router-dom";
+import styles from "./ProtectedRoute.module.css";
+
 function RoleBasedProtectedRoutes({ allowedRoles = [], children }) {
   const { user, loading } = useUser();
+  const location = useLocation();
+
   if (loading) {
-    return <h1>Loading....</h1>;
+    return (
+      <div className={styles.loadingScreen}>
+        <div className={styles.spinner}></div>
+        <p>Loading...</p>
+      </div>
+    );
   }
-  const isAuthorised = allowedRoles.includes(user?.role);
+
+  if (!user) {
+    return (
+      <Navigate
+        to="/login"
+        state={{ from: location.pathname + location.search }}
+        replace
+      />
+    );
+  }
+
+  const isAuthorised = allowedRoles.includes(user.role);
   if (isAuthorised) {
     return children;
   }
 
-  return <Navigate to="/login" />;
+  // Logged in but role is not allowed for this page
+  return <Navigate to="/" replace />;
 }
 
 export default RoleBasedProtectedRoutes;

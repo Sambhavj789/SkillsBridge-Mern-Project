@@ -1,4 +1,3 @@
-import React from "react";
 import { Link } from "react-router-dom";
 
 import {
@@ -10,7 +9,6 @@ import {
   ArrowRight,
   ClipboardList,
   Handshake,
-  Rocket,
   MessageCircle,
   Wallet,
 } from "lucide-react";

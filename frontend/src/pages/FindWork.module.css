@@ -357,6 +357,18 @@
 
 /* Responsive */
 
+.errorText,
+.emptyText {
+  text-align: center;
+  color: #6b6776;
+  font-size: 14px;
+  padding: 20px 0;
+}
+
+.errorText {
+  color: #c0392b;
+}
+
 @media (max-width: 700px) {
   .container {
     margin-top: 25px;
