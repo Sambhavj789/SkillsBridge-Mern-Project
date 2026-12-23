@@ -245,7 +245,10 @@ const BecomeFreelancer = () => {
                     placeholder="Enter your skills..."
                     onKeyDown={(e) => {
                       if (e.key == "Enter") {
-                        handleAddSkill(e.target.value);
+                        e.preventDefault();
+                        const skill = e.target.value.trim();
+                        if (!skill) return;
+                        handleAddSkill(skill);
                         e.target.value = "";
                       }
                     }}
@@ -307,6 +310,7 @@ const BecomeFreelancer = () => {
                         />
 
                         <button
+                          type="button"
                           className={styles.removeProjectBtn}
                           onClick={() => handleRemoveProject(index)}
                         >

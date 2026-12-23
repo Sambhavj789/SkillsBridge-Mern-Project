@@ -69,5 +69,13 @@
     background-color: #4e1eb9;
 }
 
+@media (max-width: 768px) {
+    .model {
+        top: 62px;
+        right: 12px;
+        min-width: 220px;
+    }
+}
+
 /* --primary: #6028d7; */
 /* --primary-dark: #4e1eb9; */

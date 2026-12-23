@@ -27,7 +27,7 @@ function AddProjectModel({ setIsModelOpen }) {
   }
 
   function handleAddSkill() {
-    const skill = project.requiredSkillsCurrent;
+    const skill = project.requiredSkillsCurrent.trim();
     if (!skill) return;
     setProject({
       ...project,

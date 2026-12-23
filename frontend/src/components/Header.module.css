@@ -1,4 +1,5 @@
 .header {
+  position: relative;
   width: 100%;
   height: 76px;
   padding: 0 48px;
@@ -93,6 +94,92 @@
   transform: translateY(-1px);
 }
 
+/* Mobile menu */
+
+.menuButton {
+  display: none;
+  align-items: center;
+  justify-content: center;
+
+  width: 40px;
+  height: 40px;
+  padding: 0;
+
+  background: transparent;
+  border: none;
+  border-radius: 10px;
+  color: #24212c;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.menuButton:hover {
+  background: #f3f0fb;
+  color: #6028d7;
+}
+
+.mobileNav {
+  display: none;
+  flex-direction: column;
+  gap: 4px;
+
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  z-index: 60;
+
+  padding: 10px;
+
+  background: #ffffff;
+  border: 1px solid #e8e7ed;
+  border-radius: 18px;
+  box-shadow: 0 16px 40px rgba(23, 20, 33, 0.12);
+  font-family: Inter, sans-serif;
+}
+
+.mobileNav a {
+  padding: 12px 14px;
+  border-radius: 10px;
+  text-decoration: none;
+  color: #24212c;
+  font-size: 15px;
+  font-weight: 500;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.mobileNav a:hover,
+.mobileNav a:active {
+  background: #f3f0fb;
+  color: #6028d7;
+}
+
+.mobileAuth {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 6px;
+  padding-top: 10px;
+  border-top: 1px solid #e8e7ed;
+}
+
+.mobileNav .mobileLoginBtn,
+.mobileNav .mobileSignupBtn {
+  text-align: center;
+  font-weight: 600;
+}
+
+.mobileNav .mobileSignupBtn {
+  background: #6028d7;
+  color: #ffffff;
+}
+
+.mobileNav .mobileSignupBtn:hover,
+.mobileNav .mobileSignupBtn:active {
+  background: #4d1db8;
+  color: #ffffff;
+}
+
 /* Responsive */
 
 @media (max-width: 768px) {
@@ -106,7 +193,20 @@
   }
 
   .actions {
-    gap: 14px;
+    gap: 10px;
+  }
+
+  .actions .loginBtn,
+  .actions .signupBtn {
+    display: none;
+  }
+
+  .menuButton {
+    display: flex;
+  }
+
+  .mobileNav {
+    display: flex;
   }
 }
 
