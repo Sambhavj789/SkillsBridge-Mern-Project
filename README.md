@@ -11,12 +11,12 @@ Built with the **MERN stack** (MongoDB, Express.js, React, Node.js).
 ### For Clients
 - Register and log in securely
 - Post new projects with title, description, budget, category, required skills, and deadline
-- Edit and delete their own projects
 - View all their posted projects along with received proposals/applicants
 - Review freelancer profiles and portfolios
 - Accept a proposal to create a contract (project moves to `in-progress`)
 - Mark a project as `completed`
-- Browse and search freelancers on **Find Talent**
+- Browse freelancers on **Find Talent**
+- Update/delete project API endpoints exist in the backend (edit/delete UI not built yet)
 
 ### For Freelancers
 - Discover open projects on **Find Work** with search, category filters, and pagination
@@ -27,8 +27,11 @@ Built with the **MERN stack** (MongoDB, Express.js, React, Node.js).
 
 ### For Everyone
 - Browse projects and freelancers without logging in
+- Responsive layout with mobile navigation menu (including Log In / Sign Up on mobile)
+- Bookmark projects on **Find Work** and **Project Details** (saved in browser `localStorage`)
 - Public **How It Works** page
-- One-click "Become a Freelancer" flow for existing users (upgrades role from `client` → `freelancer`)
+- 404 page for unknown routes
+- "Become a Freelancer" flow for client accounts (upgrades role from `client` → `freelancer`; existing freelancers cannot re-apply)
 - JWT authentication via secure `httpOnly` cookies
 - Role-based route protection on both frontend and backend
 
@@ -89,9 +92,9 @@ SkillsBridge/
 │   │   ├── api/api.jsx                  # Axios instance with credentials
 │   │   ├── assets/                      # Images and static assets
 │   │   ├── components/
-│   │   │   ├── AddProjectModel.jsx      # Create/Edit project modal
+│   │   │   ├── AddProjectModel.jsx      # Create project modal
 │   │   │   ├── ApplyProjectModel.jsx    # Submit proposal modal
-│   │   │   ├── Header.jsx               # Navigation bar
+│   │   │   ├── Header.jsx               # Responsive navigation bar with mobile menu
 │   │   │   └── UserAvatar.jsx           # Avatar component
 │   │   ├── context/UserContext.jsx      # Auth state (login, register, logout, getMe)
 │   │   ├── pages/
@@ -105,10 +108,13 @@ SkillsBridge/
 │   │   │   ├── FreelancerProfile.jsx
 │   │   │   ├── BecomeFreelancer.jsx     # Create freelancer profile
 │   │   │   ├── MyProjects.jsx           # Client's projects & applicants
-│   │   │   └── MyApplications.jsx       # Freelancer's proposals
+│   │   │   ├── MyApplications.jsx       # Freelancer's proposals
+│   │   │   └── NotFound.jsx             # 404 page
 │   │   ├── protectedRoutes/
+│   │   │   ├── ProtectedRoute.module.css
 │   │   │   ├── RoleBasedProtectedRoutes.jsx
 │   │   │   └── WithoutLoginAccessRoutes.jsx
+│   │   ├── utils/bookmarks.js           # localStorage bookmark helpers
 │   │   ├── App.jsx
 │   │   ├── main.jsx
 │   │   └── index.css
@@ -153,11 +159,7 @@ MODE = "development"
 FRONTEND_URL = "http://localhost:5173"
 ```
 
-Make sure an `uploads/` folder exists inside `backend/` (Multer saves uploaded files there):
-
-```bash
-mkdir uploads
-```
+The `uploads/` folder inside `backend/` is created automatically on server start if it doesn't exist (Multer saves uploaded files there).
 
 Start the backend server:
 
@@ -233,7 +235,7 @@ All API routes are prefixed with `/api/v1`. Authentication is handled via a `tok
 
 | Method | Endpoint | Access | Description |
 |---|---|---|---|
-| `POST` | `/active` | Client (auth) | Create freelancer profile (`multipart/form-data`: `profilePic`, `resume`); upgrades user role to `freelancer` |
+| `POST` | `/active` | Client (auth) | Create freelancer profile (`multipart/form-data`: optional `profilePic` and `resume`); upgrades user role to `freelancer` and refreshes JWT cookie |
 | `GET` | `/` | Public | List all freelancers |
 | `GET` | `/my-applications` | Freelancer (auth) | Get all proposals submitted by the logged-in freelancer |
 | `GET` | `/:id` | Public | Get a single freelancer profile |
@@ -246,7 +248,7 @@ All API routes are prefixed with `/api/v1`. Authentication is handled via a `tok
 | `PUT` | `/` | Authenticated | Update a project (by `projectId` in body) |
 | `DELETE` | `/` | Authenticated | Delete a project (by `projectId` in body) |
 | `GET` | `/my-projects` | Authenticated | Get client's projects with applicants/proposals |
-| `GET` | `/?page=&limit=&search=&category=` | Public | List `pending` projects (paginated, searchable, filterable) |
+| `GET` | `/?page=&limit=&search=&category=` | Public | List `pending` projects (paginated, searchable, filterable) with proposals count per project |
 | `GET` | `/:projectId` | Public | Get single project details with client info |
 | `POST` | `/apply` | Freelancer (auth) | Apply to a project with proposal details |
 | `POST` | `/accept` | Client (auth) | Accept a proposal and create a contract |
@@ -277,7 +279,7 @@ All API routes are prefixed with `/api/v1`. Authentication is handled via a `tok
 3. **Freelancer applies** → proposal is created with status `pending`.
 4. **Client accepts a proposal** → project becomes `in-progress`, proposal becomes `accept`, and a contract is created with status `active`.
 5. **Client marks the project complete** → project and contract both become `completed`.
-6. **Any user can become a freelancer** → via `/become-freelancer`, which creates their freelancer profile and updates their role to `freelancer` (a new JWT cookie is issued).
+6. **A client can become a freelancer** → via `/become-freelancer`, which creates their freelancer profile and updates their role to `freelancer` (a new JWT cookie is issued and the frontend refreshes user state).
 
 ---
 
@@ -296,6 +298,9 @@ All API routes are prefixed with `/api/v1`. Authentication is handled via a `tok
 | `/freelancer/:id` | Client / Freelancer | Freelancer profile |
 | `/my-projects` | Client | Manage own projects & applicants |
 | `/my-applications` | Freelancer | View submitted proposals |
+| `*` | Public | 404 Not Found page |
+
+> Protected routes show a loading state while auth is checked. Unauthenticated users are redirected to `/login` and sent back to the requested page after logging in; logged-in users with the wrong role are redirected to `/`.
 
 ---
 
@@ -319,7 +324,8 @@ All API routes are prefixed with `/api/v1`. Authentication is handled via a `tok
 
 ## 📌 Notes
 
-- Uploaded files (`profilePic`, `resume`) are saved to `backend/uploads/` and served publicly at `/uploads`.
+- Uploaded files (`profilePic`, `resume`) are saved to `backend/uploads/` (folder auto-created if missing) and served publicly at `/uploads`.
+- Bookmarks are stored only in the browser's `localStorage` (key: `skillsbridge_bookmarks`), not in the database.
 - CORS is configured with `credentials: true`; in development any origin is allowed, while in production only `FRONTEND_URL` is allowed.
 - In production (`MODE=production`), the auth cookie is set with `secure: true` and `sameSite: "none"` (requires HTTPS).
 - Payment integration is not implemented yet — contracts currently only track the agreed amount (`aggredAmount`) and status.
